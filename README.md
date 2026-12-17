@@ -4,12 +4,12 @@
 
 **Search 310,000+ papers from 31 top robotics, control and aerospace venues — instantly, in your browser.**
 
-[![Live site](https://img.shields.io/badge/Live-rjf031208.github.io%2F--%2F-4c9fda?style=for-the-badge)](https://rjf031208.github.io/-/)
+[![Live site](https://img.shields.io/badge/Live-rjf031208.github.io%2Fpaper--search-4c9fda?style=for-the-badge)](https://rjf031208.github.io/paper-search/)
 ![Papers](https://img.shields.io/badge/papers-310,840-2ca02c?style=for-the-badge)
 ![Venues](https://img.shields.io/badge/venues-31-ff7f0e?style=for-the-badge)
 ![Backend](https://img.shields.io/badge/backend-none-9467bd?style=for-the-badge)
 
-<a href="https://rjf031208.github.io/-/explorer.html"><img src="docs/screenshot.png" alt="Paper Search explorer: keyword search for 'predictor' AND 'time delay'" width="900"></a>
+<a href="https://rjf031208.github.io/paper-search/explorer.html"><img src="docs/screenshot.png" alt="Paper Search explorer: keyword search for 'predictor' AND 'time delay'" width="900"></a>
 
 </div>
 

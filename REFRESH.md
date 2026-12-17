@@ -1,6 +1,6 @@
 # Paper Search — 데이터 수집·업데이트 가이드
 
-사이트: https://rjf031208.github.io/-/
+사이트: https://rjf031208.github.io/paper-search/
 
 ## 한 줄 요약
 

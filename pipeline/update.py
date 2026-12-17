@@ -38,7 +38,7 @@ PIPE = Path(__file__).resolve().parent
 ROOT = PIPE.parent
 META_JSON = ROOT / "data" / "meta.json"     # 날짜·논문 수·저널 목록 — 사이트가 직접 읽는다
 
-GH_OWNER, GH_REPO = "rjf031208", "-"
+GH_OWNER, GH_REPO = "rjf031208", "paper-search"
 PAGES_URL = f"https://{GH_OWNER}.github.io/{GH_REPO}/"
 REMOTE_CLEAN = f"https://github.com/{GH_OWNER}/{GH_REPO}.git"
 
