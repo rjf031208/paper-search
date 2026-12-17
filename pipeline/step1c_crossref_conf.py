@@ -68,6 +68,15 @@ def _issued_year(item: dict):
     return None
 
 
+def _date(it: dict) -> str:
+    """Crossref date-parts → 'YYYY-MM-DD' (월·일이 없으면 'YYYY-MM' / 'YYYY'). 같은 해 안 최신순 정렬용"""
+    for field in ("issued", "published-online", "published-print"):
+        parts = (it.get(field) or {}).get("date-parts") or []
+        if parts and parts[0] and parts[0][0]:
+            return "-".join(f"{x:02d}" if i else str(x) for i, x in enumerate(parts[0][:3]))
+    return ""
+
+
 def _legacy_year(item: dict):
     """발행일 없는 레코드의 연도: DOI(robot.2005.…) → 프로시딩 제목 순으로 추정"""
     m = _DOI_YEAR.search((item.get("DOI") or "").lower())
@@ -120,6 +129,7 @@ def _record(it: dict, label: str, year: int) -> dict:
     return {
         "venue":   label,
         "year":    year,
+        "date":    _date(it),
         "title":   (it.get("title") or [""])[0].strip(),
         "authors": _authors(it),
         "doi":     doi,
@@ -247,6 +257,8 @@ def main():
         if old is not None:
             if p.get("citation_count") is not None:
                 old["citation_count"] = p["citation_count"]
+            if p.get("date"):
+                old["date"] = p["date"]
             updated += 1
             continue
         # 학회 논문은 제목 중복 판정을 쓰지 않는다

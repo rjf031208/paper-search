@@ -60,6 +60,15 @@ def _year(it: dict):
     return None
 
 
+def _date(it: dict) -> str:
+    """Crossref date-parts → 'YYYY-MM-DD' (월·일이 없으면 'YYYY-MM' / 'YYYY'). 같은 해 안 최신순 정렬용"""
+    for field in ("issued", "published-online", "published-print"):
+        parts = (it.get(field) or {}).get("date-parts") or []
+        if parts and parts[0] and parts[0][0]:
+            return "-".join(f"{x:02d}" if i else str(x) for i, x in enumerate(parts[0][:3]))
+    return ""
+
+
 def _authors(it: dict) -> list[str]:
     out = []
     for a in it.get("author", []) or []:
@@ -70,14 +79,14 @@ def _authors(it: dict) -> list[str]:
 
 
 def fetch_journal_cites(venue: dict) -> dict[str, list]:
-    """한 저널의 모든 논문을 {doi: [count, title, authors, year, type]} 로 수집"""
+    """한 저널의 모든 논문을 {doi: [count, title, authors, year, type, date]} 로 수집"""
     key, label, issn = venue["key"], venue["label"], venue["issn_l"]
     years = list(venue["years"])
     cache = CITE_DIR / f"{key}.json"
     if cache.exists():
         data = json.loads(cache.read_text(encoding="utf-8"))
-        if all(isinstance(v, list) for v in data.values()):
-            return data                      # 옛 형식({doi: count})이면 다시 받는다
+        if all(isinstance(v, list) and len(v) == 6 for v in data.values()):
+            return data                      # 옛 형식이면 다시 받는다
 
     cites: dict[str, list] = {}
     cursor = "*"
@@ -117,7 +126,7 @@ def fetch_journal_cites(venue: dict) -> dict[str, list]:
             if doi:
                 cites[doi] = [it.get("is-referenced-by-count", 0) or 0,
                               ((it.get("title") or [""])[0] or "").strip(),
-                              _authors(it), _year(it), it.get("type", "")]
+                              _authors(it), _year(it), it.get("type", ""), _date(it)]
         pages += 1
         # Crossref는 중간 페이지도 ROWS보다 짧게 줄 수 있다 — 빈 페이지가 올 때까지 계속
         cursor = msg.get("next-cursor")
@@ -169,6 +178,8 @@ def main():
         if isinstance(old, int):
             delta_sum += new - old
         p["citation_count"] = new
+        if not p.get("date"):
+            p["date"] = all_cites[doi][5]
         updated += 1
 
     # ── OpenAlex에 없는 논문 보충 ──
@@ -178,14 +189,14 @@ def main():
         have_title = {(p.get("venue"), norm_title(p.get("title"))) for p in papers}
         for v in venues:
             label, years = v["label"], set(v["years"])
-            for doi, (cnt, title, authors, year, typ) in per_venue[label].items():
+            for doi, (cnt, title, authors, year, typ, date) in per_venue[label].items():
                 if doi in have_doi or typ != "journal-article" or not title or year not in years:
                     continue
                 nt = norm_title(title)
                 if len(nt) < 10 or (label, nt) in have_title:
                     continue
                 papers.append({
-                    "venue": label, "year": year, "title": title, "authors": authors,
+                    "venue": label, "year": year, "date": date, "title": title, "authors": authors,
                     "doi": doi, "url": f"https://doi.org/{doi}", "pages": "",
                     "key": f"crossref:{doi}", "citation_count": cnt, "abstract": "",
                 })

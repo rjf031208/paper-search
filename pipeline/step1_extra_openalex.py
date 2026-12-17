@@ -40,7 +40,7 @@ OPENALEX_API_KEY = os.environ.get("OPENALEX_API_KEY", "").strip()
 PAGE_LIMIT = 10_000
 
 # 200편/요청으로 인용수·초록까지 함께 받아온다 (step2의 ID 개별조회 불필요)
-SELECT_FIELDS = ("id,title,authorships,doi,publication_year,biblio,"
+SELECT_FIELDS = ("id,title,authorships,doi,publication_year,publication_date,biblio,"
                  "cited_by_count,abstract_inverted_index")
 
 
@@ -153,6 +153,7 @@ def fetch_venue_year(issn: str, year: int, label: str, key: str,
             results.append({
                 "venue":   label,
                 "year":    int(w.get("publication_year", year)),
+                "date":    w.get("publication_date") or "",
                 "title":   (w.get("title", "") or "").strip(),
                 "authors": authors,
                 "doi":     doi,
@@ -250,6 +251,8 @@ def main():
                 old["citation_count"] = p["citation_count"]
             if p.get("abstract"):
                 old["abstract"] = p["abstract"]
+            if p.get("date"):
+                old["date"] = p["date"]
             updated += 1
             continue
 

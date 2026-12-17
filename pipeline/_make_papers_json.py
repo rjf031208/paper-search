@@ -158,11 +158,12 @@ def main():
     before = len(papers)
     papers = [p for p in papers if not is_junk(p)]
     print(f"  비논문 항목 제거: {before - len(papers):,}개 제외 → {len(papers):,}개 남음")
+    # 기본 화면(최신순)과 같은 순서로 저장: 연도 → 발행일 → 인용수 (발행일 없는 논문은 그 해 맨 뒤)
+    papers.sort(key=lambda p: (int(p.get("year") or 0), p.get("date") or "", int(p.get("citation_count") or 0)),
+                reverse=True)
     slimmed = [slim(p) for p in papers]
     dois = [p["d"].lower() for p in slimmed if p["d"]]
     assert len(dois) == len(set(dois)), "DOI 중복 레코드 — step1/step3 병합 로직 확인 필요"
-    # 기본 화면(최신순)과 같은 순서로 저장
-    slimmed.sort(key=lambda p: (-p["y"], -p["c"]))
 
     # 로컬 도구(eda.py, 검증 스크립트)용 행 단위 JSON — 배포하지 않음
     OUT_FILE.write_text(json.dumps(slimmed, ensure_ascii=False, separators=(",", ":")),
